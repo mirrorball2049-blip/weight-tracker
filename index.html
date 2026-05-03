@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>减肥追踪器 — 12周减重计划</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <h1 class="logo">&#x1F3CB; 减肥追踪器</h1>
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="dashboard">仪表盘</button>
+        <button class="nav-btn" data-tab="daily">每日记录</button>
+        <button class="nav-btn" data-tab="weekly">每周称重</button>
+        <button class="nav-btn" data-tab="foods">食物查询</button>
+        <button class="nav-btn" data-tab="plan">12周计划</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ===== Dashboard ===== -->
+    <section id="tab-dashboard" class="tab-content active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">起始体重</div>
+          <div class="stat-value">89.0 <span class="stat-unit">kg</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">当前体重</div>
+          <div class="stat-value" id="stat-current">89.0 <span class="stat-unit">kg</span></div>
+        </div>
+        <div class="stat-card accent">
+          <div class="stat-label">已减重</div>
+          <div class="stat-value" id="stat-lost">0.0 <span class="stat-unit">kg</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">目标体重</div>
+          <div class="stat-value">75.0 <span class="stat-unit">kg</span></div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <span>目标进度</span>
+          <span id="progress-text">0.0 / 14.0 kg</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="chart-container">
+          <h3>体重变化趋势</h3>
+          <canvas id="weightChart"></canvas>
+        </div>
+        <div class="dash-right">
+          <div class="today-card" id="today-card">
+            <h3>今日状态</h3>
+            <div id="today-content"></div>
+          </div>
+          <div class="suggestion-card" id="dash-suggestion">
+            <h3>本周建议</h3>
+            <div id="suggestion-content">完成第一次称重后，系统将自动生成个性化建议。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Daily Record ===== -->
+    <section id="tab-daily" class="tab-content">
+      <h2>每日记录</h2>
+      <p class="section-desc">记录每天的饮食热量和运动情况</p>
+
+      <div class="daily-layout">
+        <form id="daily-form" class="daily-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="d-date">日期</label>
+              <input type="date" id="d-date" required>
+            </div>
+            <div class="form-group">
+              <label for="d-calories">摄入热量 (kcal)</label>
+              <input type="number" id="d-calories" min="0" max="8000" placeholder="如：1850" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="d-ex-type">运动类型</label>
+              <select id="d-ex-type">
+                <option value="">休息日</option>
+                <option value="跑步">跑步</option>
+                <option value="快走">快走</option>
+                <option value="HIIT">HIIT</option>
+                <option value="游泳">游泳</option>
+                <option value="骑行">骑行</option>
+                <option value="力量训练">力量训练</option>
+                <option value="球类运动">球类运动</option>
+                <option value="跳绳">跳绳</option>
+                <option value="爬山/徒步">爬山/徒步</option>
+                <option value="瑜伽/拉伸">瑜伽/拉伸</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="d-ex-duration">运动时长 (分钟)</label>
+              <input type="number" id="d-ex-duration" min="0" max="300" placeholder="30" value="0">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="d-notes">备注</label>
+            <textarea id="d-notes" rows="2" placeholder="今天感觉怎么样？"></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">保存记录</button>
+        </form>
+
+        <div class="daily-history">
+          <h4>最近7天记录</h4>
+          <div id="daily-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Weekly Weigh-in ===== -->
+    <section id="tab-weekly" class="tab-content">
+      <h2>每周称重</h2>
+      <p class="section-desc">每周固定一天早上空腹称重，获取个性化建议</p>
+
+      <div class="weekly-layout">
+        <form id="weekly-form" class="weekly-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="w-week">第几周</label>
+              <select id="w-week" required>
+                <option value="">请选择</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="w-date">称重日期</label>
+              <input type="date" id="w-date" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="w-weight">体重 (kg)</label>
+            <input type="number" id="w-weight" step="0.1" min="50" max="150" placeholder="87.5" required>
+          </div>
+          <div class="form-group">
+            <label for="w-notes">备注（可选）</label>
+            <textarea id="w-notes" rows="2" placeholder="身体感受、特殊情况..."></textarea>
+          </div>
+          <button type="submit" class="btn-primary">提交称重</button>
+        </form>
+
+        <div class="weekly-history">
+          <h4>称重记录</h4>
+          <div id="weekly-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Food Search ===== -->
+    <section id="tab-foods" class="tab-content">
+      <h2>食物查询 & 热量计算</h2>
+      <p class="section-desc">搜索食物，输入重量即可计算热量和营养成分</p>
+
+      <div class="foods-layout">
+        <div class="foods-search-bar">
+          <input type="text" id="food-search" placeholder="搜索食物名称（如：鸡胸肉、米饭、西兰花）..." class="food-search-input">
+          <select id="food-category" class="food-cat-select">
+            <option value="">全部分类</option>
+            <option value="主食">主食</option>
+            <option value="肉类">肉类</option>
+            <option value="海鲜">海鲜</option>
+            <option value="蛋奶">蛋奶</option>
+            <option value="蔬菜">蔬菜</option>
+            <option value="水果">水果</option>
+            <option value="豆类">豆类</option>
+            <option value="坚果">坚果</option>
+            <option value="中式菜肴">中式菜肴</option>
+            <option value="饮品">饮品</option>
+            <option value="零食">零食</option>
+          </select>
+        </div>
+        <div id="foods-results" class="foods-results"></div>
+      </div>
+    </section>
+
+    <!-- ===== 12-Week Plan ===== -->
+    <section id="tab-plan" class="tab-content">
+      <h2>12周减重计划</h2>
+      <p class="section-desc">从 89kg 到 75kg，科学减重 14kg · 每周一个目标</p>
+      <div class="plan-timeline">
+        <div class="plan-overview week-overview" id="plan-overview"></div>
+        <div id="plan-details"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>减肥追踪器 — 坚持12周，遇见更好的自己</p>
+  </footer>
+
+  <script src="js/foods.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
